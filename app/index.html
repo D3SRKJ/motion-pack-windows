@@ -2939,6 +2939,8 @@ html.intl #lab,html.intl #home{visibility:hidden}
 #tlP .tl-logo img{max-width:100%;max-height:140px;border-radius:10px;padding:8px;background:repeating-conic-gradient(#2a2b2f 0% 25%,#222327 0% 50%) 0 0/14px 14px}
 #tlP .tl-logo .tl-wide{margin:0}
 #tlP .tl-seg{flex-wrap:wrap}
+#tlP .tl-lthumb{position:relative;display:inline-block}
+#tlP .tl-lx{position:absolute;top:-10px;right:-10px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:#26272b;color:#ececed;font:600 20px/1 var(--gf,system-ui);display:grid;place-items:center;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.5)}
 /* ---------- v45 ---------- */
 input[type=range]{touch-action:pan-y}
 .mpdrag{cursor:grabbing!important;user-select:none}.mpdrag *{pointer-events:none}
@@ -3092,7 +3094,13 @@ html.mpfine #tlP .tl-presets::-webkit-scrollbar-thumb{background:rgba(255,255,25
 <script id="state" type="application/json">{"brand":"Your Label","mode":"edit","items":[]}</script>
 <script>
 /* safety net: never leave a black screen — show what went wrong */
-(function(){var shown=0;function show(msg){try{var i=document.getElementById('intro');if(i)i.remove();if(shown++)return;var d=document.createElement('div');d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;max-width:90vw;padding:12px 18px;border-radius:10px;background:#1a1a1a;border:1px solid #555;color:#ddd;font:12px/1.5 system-ui,sans-serif';d.textContent='Something went wrong: '+msg+'  (Press Ctrl+R to reload)';document.body.appendChild(d);if(window.__mpUp)setTimeout(function(){try{d.remove();shown=0}catch(e){}},7000)}catch(e){}}
+(function(){var shown=0;function show(msg){try{window.__mpErrs=window.__mpErrs||[];window.__mpErrs.push({t:Date.now(),kind:'error',msg:String(msg).slice(0,600),where:(window.__mpWhere?(function(){try{return window.__mpWhere()}catch(e){return ''}})():'')});if(window.__mpErrs.length>30)window.__mpErrs.shift();var i=document.getElementById('intro');if(i)i.remove();if(shown++)return;var d=document.createElement('div');d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;max-width:90vw;padding:12px 18px;border-radius:10px;background:#1a1a1a;border:1px solid #555;color:#ddd;font:12px/1.5 system-ui,sans-serif';d.style.pointerEvents='auto';var tx=document.createElement('span');tx.textContent='Something went wrong: '+msg+'  ';d.appendChild(tx);
+  var bs='margin-left:8px;padding:5px 12px;border-radius:999px;border:1px solid #666;background:#2a2a2a;color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer';
+  var cb=document.createElement('button');cb.textContent='Copy error report';cb.style.cssText=bs;cb.onclick=function(ev){ev.stopPropagation();if(window.mpCopyReport)window.mpCopyReport(cb)};d.appendChild(cb);
+  var xb=document.createElement('button');xb.textContent='✕';xb.setAttribute('aria-label','Close');xb.style.cssText=bs;xb.onclick=function(ev){ev.stopPropagation();d.remove();shown=0};d.appendChild(xb);
+  document.body.appendChild(d);if(window.__mpUp)setTimeout(function(){try{if(!d.matches(':hover'))d.remove();shown=0}catch(e){}},15000)}catch(e){}}
+window.__mpErrs=window.__mpErrs||[];window.__mpBuild='2026-12-01 22:32';
+(function(){var ce=console.error;console.error=function(){try{var a=[].slice.call(arguments).map(function(x){return x&&x.stack?x.message+' | '+String(x.stack).split('\n').slice(0,3).join(' | '):String(x)}).join(' ');window.__mpErrs.push({t:Date.now(),kind:'log',msg:a.slice(0,600)});if(window.__mpErrs.length>30)window.__mpErrs.shift()}catch(e){}return ce.apply(console,arguments)}})();
 var where=function(st){try{var m=String(st||'').split('\n').map(function(s){return s.trim()}).filter(Boolean);var f=m.find(function(s){return /\d+:\d+/.test(s)})||'';var nm=(f.match(/^([\w$.<>]+)@/)||f.match(/at ([\w$.<>]+) /)||[])[1]||'';var ln=(f.match(/:(\d+):\d+\)?$/)||[])[1]||'';return nm||ln?' ['+(nm||'?')+(ln?' '+ln:'')+']':''}catch(_){return ''}};
 window.addEventListener('error',function(e){show((e.message||'unknown error')+where(e.error&&e.error.stack)+(e.lineno?' @'+e.lineno:''))});window.addEventListener('unhandledrejection',function(e){show(((e.reason&&e.reason.message)||String(e.reason))+where(e.reason&&e.reason.stack))});setTimeout(function(){window.__mpUp=1},8000);
 setTimeout(function(){var i=document.getElementById('intro');if(i&&!i.classList.contains('out')){i.classList.add('out');setTimeout(function(){i.remove()},1500)}},9000)})();
@@ -8711,7 +8719,7 @@ function textHTML(){const l=TEXTEDIT&&TEXTEDIT.l;if(!l)return'';const t=l.t,sl=(
   <div class="sec rw">${c('move','Move / rotate')}${c('style','Styles (shadow, glow…)')}${c('raster','Rasterize')}<button class="lch pri" data-l="tx:done">Done</button></div>`}
 function fontsHTML(){const cats=['All','Sans','Display','Serif','Script','Mono',...Object.keys(GF),'Yours'];const l=TEXTEDIT&&TEXTEDIT.l,cur=l?l.t.font:TOOL.font;const list=FONTS.filter(f=>FCAT==='All'||f.cat===FCAT||(FCAT==='Yours'&&f.u));
   return `<h4><span>Fonts</span><span style="display:flex;gap:4px"><button data-l="panel:text" title="Back">&larr;</button></span></h4><div class="fcat">${cats.map(c=>`<button class="lch${FCAT===c?' on':''}" data-l="fcat:${c}">${c}</button>`).join('')}</div>
-  <div class="flist">${list.map(f=>`<button class="${f.n===cur?'on':''}" data-l="font:${esc(f.n)}" style="font-family:${esc(fontReady(f.n)?f.css:'inherit')}">${esc(f.n)}<small>${f.g&&!FLOADED[f.n]?'⤓ Download':f.cat}</small></button>`).join('')||'<p class="pnote">No fonts here yet.</p>'}</div>
+  ${l?'<p class="pnote">Tip: select letters in your text first to give only those letters the new font.</p>':''}<div class="flist">${list.map(f=>`<button class="${f.n===cur?'on':''}" data-l="font:${esc(f.n)}" style="font-family:${esc(fontReady(f.n)?f.css:'inherit')}">${esc(f.n)}<small>${f.g&&!FLOADED[f.n]?'⤓ Download':f.cat}</small></button>`).join('')||'<p class="pnote">No fonts here yet.</p>'}</div>
   <div class="sec"><button class="lch" data-l="fontimport" style="width:100%">Import a font file (.ttf .otf .woff)</button><p class="pnote">⤓ fonts download once (needs internet), then work offline on this device.</p></div>`}
 function adjHTML(){const A=ADJ;if(!A)return'';const v=A.v,nm=adjName(A.type),sl=(k,l,mn,mx,st)=>`<label class="lbl">${l} <b data-av="${k}">${v[k]}</b></label><input type="range" min="${mn}" max="${mx}" step="${st||1}" value="${v[k]}" data-adj="${k}">`;let h=`<h4>${nm}<button data-l="adjx:cancel">&times;</button></h4><p class="pnote">On “${esc(A.l.name)}”${A.m?' (mask)':''}. Live preview – Apply to keep.</p>`;
   switch(A.type){case'gc':h+=gcHTML(v,sl);break;case'levels':h+=`<canvas id="histC" class="hist" width="256" height="70"></canvas>`+sl('ib','Input shadows',0,253)+sl('ig','Midtones',10,400)+sl('iw','Input highlights',2,255)+sl('ob','Output shadows',0,255)+sl('ow','Output highlights',0,255);break;
@@ -9088,7 +9096,7 @@ function alongPath(pts,cum,s){const L=cum[cum.length-1];let i=1;if(s<=0){i=1}els
   const a=pts[i-1],b=pts[i],seg=Math.max(1e-6,cum[i]-cum[i-1]),f=(s-cum[i-1])/seg,ang=Math.atan2(b[1]-a[1],b[0]-a[0]);return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,ang]}
 function renderText(l){const t=l.t,c=cx2(l.cv);c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.clearRect(0,0,D.w,D.h);
   c.font=`${t.it?'italic ':''}${t.bold?'700':'400'} ${t.size}px ${fontCss(t.font)}`;c.textBaseline='middle';c.textAlign='left';
-  const lines=String(t.text||'').split('\n'),lh=t.size*t.lh,tr=t.track*t.size/100,chars=lines.map(L2=>[...L2].map(ch=>({ch,w:c.measureText(ch).width})));
+  const lines=String(t.text||'').split('\n'),lh=t.size*t.lh,tr=t.track*t.size/100,chars=ffChars(t,c,lines);
   const widths=chars.map(cs=>cs.reduce((s,q)=>s+q.w,0)+Math.max(0,cs.length-1)*tr),W=Math.max(10,...widths),Hh=lines.length*lh,mode=tMode(t),th=(t.arc||0)/100*Math.PI,n=lines.length;
   let P=null,cum=null;if(mode==='draw'&&t.pts&&t.pts.length>1){P=t.pflip?[...t.pts].reverse():t.pts;cum=pathTable(P)}
   c.save();c.translate(t.x,t.y);c.rotate(t.rot);c.scale(...tS(t));const place=[];
@@ -9099,7 +9107,7 @@ function renderText(l){const t=l.t,c=cx2(l.cv);c.setTransform(1,0,0,1,0,0);c.glo
       if(mode==='wave'){const A=(t.wa==null?40:t.wa)/100*t.size,Lw=Math.max(8,(t.wl==null?100:t.wl)/100*Math.max(W,t.size*2)),ph=(t.wp||0)*Math.PI/180,k=TAU/Lw,u=k*(xc+W/2)+ph;place.push([q.ch,xc,y+A*Math.sin(u),Math.atan(A*k*Math.cos(u)),q.w]);return}
       if(P){const Lp=cum[cum.length-1],s0=(t.poff||0)/100*Math.max(0,Lp-lw),s=s0+(xc-x0),[px,py,a]=alongPath(P,cum,s),off=y,nx=-Math.sin(a),ny=Math.cos(a);place.push([q.ch,px+nx*off,py+ny*off,a,q.w]);return}
       place.push([q.ch,xc,y,0,q.w])})});
-  const dr=fn=>place.forEach(([ch,x,y,a])=>{c.save();c.translate(x,y);if(a)c.rotate(a);fn(ch);c.restore()});c.textAlign='center';
+  const _fl=chars.flat(),dr=fn=>place.forEach(([ch,x,y,a],k)=>{c.save();c.translate(x,y);if(a)c.rotate(a);const q=_fl[k];if(q&&q.f)c.font=q.f;fn(ch);c.restore()});c.textAlign='center';
   if(t.stroke&&t.sw>0){c.lineJoin='round';c.miterLimit=2;c.lineWidth=t.sw*2;c.strokeStyle=t.sc||'#000';dr(ch=>c.strokeText(ch,0,0))}
   c.fillStyle=t.color;dr(ch=>c.fillText(ch,0,0));c.restore();
   const pad=t.size*.62+(t.stroke?t.sw:0);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;place.forEach(([,x,y,,w])=>{const r=pad+w/2;x0=Math.min(x0,x-r);y0=Math.min(y0,y-pad);x1=Math.max(x1,x+r);y1=Math.max(y1,y+pad)});
@@ -9520,7 +9528,7 @@ function labAct(a,b,e){const [k,v]=a.split(/:(.*)/s),l=curL();if(gsAct(k,v,l,a,b
     case'adj':closeMenu();if(ADJ)adjEnd(false);if(adjStart(v))openPanel('adjust');break;
     case'adjx':if(v==='apply'){adjEnd(true);openPanel('layers')}else if(v==='cancel'){adjEnd(false);openPanel('layers')}else if(v==='reset'){ADJ.v=Object.assign(JSON.parse(JSON.stringify(ADEF[ADJ.type])),ADJ.type==='gc'?{m:ADJ.v.m,sd:ADJ.v.sd,md:ADJ.v.md,iq:ADJ.v.iq,c:ADJ.v.c}:{});if(ADJ.type==='wrap')ADJ.v.map=(D.layers.find(x=>x.id===D.garment)||{}).id||'';adjRender();drawPanel()}else if(v==='mono'){ADJ.v.mono=ADJ.v.mono?0:1;adjRender();drawPanel()}break;
     case'tx':textAct(v);break;case'fcat':FCAT=v;drawPanel();break;
-    case'font':(async()=>{const ok=await ensureFont(v);if(!ok){drawPanel();return}TOOL.font=v;if(TEXTEDIT){TEXTEDIT.l.t.font=v;try{await document.fonts.load(`40px "${v}"`)}catch(e){}renderText(TEXTEDIT.l)}drawPanel()})();break;
+    case'font':(async()=>{const ok=await ensureFont(v);if(!ok){drawPanel();return}TOOL.font=v;if(TEXTEDIT){const t9=TEXTEDIT.l.t;if(!ffPick(t9,v))t9.font=v;try{await document.fonts.load(`40px "${v}"`)}catch(e){}renderText(TEXTEDIT.l);touch(TEXTEDIT.l,false);if(TXI)TXI.k=''}drawPanel();drawOpt();txRefocus()})();break;
     case'fontimport':$('#labFont').click();break;
     case'import':importMode='layer';$('#labFile').click();break;case'fromlb':importMode='layer';lbPickSheet();break;
     case'flipview':V.fx*=-1;req();hint(V.fx<0?'View mirrored (the design itself is unchanged)':'View normal');break;case'fitview':fit();break;
@@ -11343,7 +11351,7 @@ function ipTxAct(a){const l=TXI&&TXI.l;if(!l)return;const t=l.t,[k,v]=a.split(/:
   if(k==='color')return set(q=>{q.color=TOOL.color});
   if(k==='fonts'){IPT.fonts=!IPT.fonts;ipTx.innerHTML=ipTxHTML();ipTxPlace();return}
   if(k==='fc'){IPT.fc=v;ipTx.innerHTML=ipTxHTML();ipTxPlace();return}
-  if(k==='font'){(async()=>{const ok=await ensureFont(v);if(!ok)return;TOOL.font=v;t.font=v;try{await document.fonts.load(`40px "${v}"`)}catch(e){}renderText(l);TXI.k='';txPos();touch(l,false);IPT.fonts=false;ipTx.innerHTML=ipTxHTML();ipTxPlace()})();return}
+  if(k==='font'){(async()=>{const ok=await ensureFont(v);if(!ok)return;TOOL.font=v;if(!ffPick(t,v))t.font=v;try{await document.fonts.load(`40px "${v}"`)}catch(e){}renderText(l);TXI.k='';txPos();touch(l,false);IPT.fonts=false;ipTx.innerHTML=ipTxHTML();ipTxPlace()})();return}
   if(k==='glyphs'){IPM.setting=true;try{STK.pt='glyphs';popEl.dataset.ipv='props';openPanel('layers')}finally{IPM.setting=false}ipmBar();return}
   if(k==='style'){IPT.full=true;try{openPanel('text')}finally{IPT.full=false}return}}
 // Add text: a text box appears in the middle and the keyboard opens straight away
@@ -11816,6 +11824,49 @@ const IPNEW={
   return `<h4>${esc((ADJS.find(x=>x[0]===t)||[0,''])[1])}<button data-l="adjx:cancel">&times;</button></h4>${body}<div class="rw"><button class="lch" data-l="adjx:reset">Reset</button><button class="lch pri" data-l="adjx:apply">Apply</button></div>`}}
 // the old panel's Apply / Cancel also close the Procreate bar
 {const _ae=adjEnd;adjEnd=function(ok){const r=_ae.apply(this,arguments);if(IPA.on&&!ADJ){IPA.on=false;const e=document.getElementById('ipAdj');if(e)e.hidden=true}return r}}
+/* v51: different fonts on different letters of one Type layer.
+   t.ff[i] = font name for letter i (counted over the whole text, '\n' included); '' = the layer's own font.
+   t.ffT  = the text t.ff was made for, so any edit (typing, panel, iPad) keeps fonts on the right letters. */
+function ffHas(t){return !!(t&&Array.isArray(t.ff)&&t.ff.some(Boolean))}
+function ffSync(t){if(!ffHas(t)){if(t&&t.ff){delete t.ff;delete t.ffT}return}const nt=String(t.text||'');if(t.ffT===nt)return;
+  const a=[...String(t.ffT==null?nt:t.ffT)],b=[...nt],o=t.ff;let p=0;while(p<a.length&&p<b.length&&a[p]===b[p])p++;let s=0;while(s<a.length-p&&s<b.length-p&&a[a.length-1-s]===b[b.length-1-s])s++;
+  const n=[];for(let i=0;i<p;i++)n[i]=o[i]||'';const ins=p>0&&b[p-1]!=='\n'?(o[p-1]||''):'';/* new letters carry on in the font of the letter before them */
+  for(let i=p;i<b.length-s;i++)n[i]=b[i]==='\n'?'':ins;for(let k=0;k<s;k++)n[b.length-s+k]=o[a.length-s+k]||'';t.ff=n;t.ffT=nt;if(!ffHas(t)){delete t.ff;delete t.ffT}}
+/* measure each letter in its own font (used by renderText) */
+function ffChars(t,c,lines){ffSync(t);const ff=ffHas(t)?t.ff:null,base=c.font;let gi=0;
+  return lines.map(L=>{const r=[...L].map(ch=>{const fn=ff&&ff[gi];gi++;const f=fn?txFont(Object.assign({},t,{font:fn}),t.size):null;if(f)c.font=f;const w=c.measureText(ch).width;if(f)c.font=base;return {ch,w,f}});gi++;return r})}
+/* the letters picked in the text box, as letter indexes */
+function ffSel(t){if(!TXI||TXI.l.t!==t)return null;const ta=document.getElementById('txIn');if(!ta||ta.hidden)return null;const v=ta.value,a=Math.min(ta.selectionStart,ta.selectionEnd),b=Math.max(ta.selectionStart,ta.selectionEnd);if(!(b>a))return null;
+  return [[...v.slice(0,a)].length,[...v.slice(0,b)].length]}
+/* choosing a font: letters selected -> just those letters; nothing selected -> the whole text (returns false so the caller sets t.font) */
+function ffPick(t,v){if(!t)return false;const r=ffSel(t);
+  if(!r){if(t.ff){delete t.ff;delete t.ffT}return false}
+  ffSync(t);const cs=[...String(t.text||'')],n=Array.isArray(t.ff)?t.ff.slice(0,cs.length):[];for(let i=0;i<cs.length;i++)if(n[i]==null)n[i]='';
+  let k=0;for(let i=r[0];i<r[1]&&i<cs.length;i++)if(cs[i]!=='\n'){n[i]=v===t.font?'':v;k++}
+  t.ff=n;t.ffT=String(t.text||'');if(!ffHas(t)){delete t.ff;delete t.ffT}
+  try{hint(v+' on '+k+' letter'+(k===1?'':'s'),1600)}catch(e){}return true}
+/* text box width with mixed fonts */
+{const _w=txW;txW=function(t){if(!ffHas(t))return _w(t);const tr=t.track*t.size/100,ls=String(t.text||'').split('\n');TXM.font=txFont(t,t.size);const cs=ffChars(t,TXM,ls);TXM.font=txFont(t,t.size);
+  return Math.max(0,...cs.map(L=>L.reduce((s,q)=>s+q.w,0)+Math.max(0,L.length-1)*tr))}}
+/* font list keeps its scroll place when it redraws (it used to jump back to the top after every pick) */
+{const _dp=drawPanel;drawPanel=function(){const fl=PANEL==='fonts'&&popEl.querySelector('.flist'),st=fl?fl.scrollTop:0,fc=popEl.querySelector('.fcat'),sl=fc?fc.scrollLeft:0;const r=_dp.apply(this,arguments);
+  if(fl&&PANEL==='fonts'){const n=popEl.querySelector('.flist');if(n)n.scrollTop=st;const c2=popEl.querySelector('.fcat');if(c2)c2.scrollLeft=sl}return r}}
+
+/* ---------- v50: error report (what went wrong + where you were) ---------- */
+window.__mpWhere=function(){const o=[];try{const tl=document.getElementById('tlP');if(tl&&!tl.hidden)o.push('Text Lab ('+(TL.st&&TL.st.src==='logo'?'logo':'text')+')');else if(typeof GMODE!=='undefined'&&GMODE)o.push('Garment Studio');else if(D&&!edEl.hidden)o.push('Design Lab');else o.push('Home / lookbook')}catch(e){}
+  try{if(D&&!edEl.hidden){const l=curL();o.push('tool '+(TOOL&&TOOL.t)+', doc '+D.w+'×'+D.h+', '+D.layers.length+' layers'+(l?', on "'+l.name+'"':''))}}catch(e){}
+  try{const p=document.querySelector('#labSheet:not([hidden]) h3, #labSheet:not([hidden]) .styh');if(p)o.push('panel "'+p.textContent.trim().slice(0,40)+'"')}catch(e){}return o.join(' · ')};
+window.mpReportText=function(){const n=navigator,E=(window.__mpErrs||[]).slice(-12);const dev=(/iPad|Macintosh/.test(n.userAgent)&&n.maxTouchPoints>1?'iPad':/iPhone/.test(n.userAgent)?'iPhone':/Windows/.test(n.userAgent)?'Windows PC':n.platform)+' · screen '+screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+'x'+(n.deviceMemory?' · '+n.deviceMemory+'GB':'');
+  return ['MOTION PACK ERROR REPORT','Build: '+(window.__mpBuild||'?'),'Device: '+dev,'Where: '+window.__mpWhere(),'Time: '+new Date().toString(),'',E.length?'Recent problems (newest last):':'No problems logged.',...E.map(e=>'- '+new Date(e.t).toLocaleTimeString()+' ['+e.kind+'] '+e.msg+(e.where?'  ⟶ '+e.where:'')),'','App: '+n.userAgent].join('\n')};
+window.mpCopyReport=async function(btn){const txt=mpReportText();let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+  if(!ok){try{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,txt.length);ok=document.execCommand('copy');ta.remove()}catch(e){}}
+  if(btn)btn.textContent=ok?'Copied ✓':'Copy failed';if(!ok)mpShowReport(txt)};
+// if copying is blocked, show the report so it can be screenshotted or selected
+window.mpShowReport=function(txt){const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:20px';w.innerHTML='<div style="max-width:720px;width:100%;background:#18191b;border:1px solid #333;border-radius:14px;padding:16px;color:#ececed;font:13px system-ui,sans-serif"><b>Error report</b><p style="color:#a3a5aa;margin:6px 0 10px">Screenshot this or select it and copy, then send it to Claude.</p><textarea readonly style="width:100%;height:320px;background:#0f1012;color:#ddd;border:1px solid #333;border-radius:8px;padding:10px;font:12px ui-monospace,monospace"></textarea><div style="text-align:right;margin-top:10px"><button style="padding:8px 16px;border-radius:999px;border:0;background:#ececed;color:#111;font-weight:600">Close</button></div></div>';w.querySelector('textarea').value=txt||mpReportText();w.querySelector('button').onclick=()=>w.remove();document.body.appendChild(w)};
+// also reachable any time: 5 quick taps on the Motion Pack logo on Home, or Ctrl+Shift+E on PC
+addEventListener('keydown',e=>{if(e.ctrlKey&&e.shiftKey&&String(e.key).toLowerCase()==='e'){e.preventDefault();mpShowReport()}});
+{let n=0,t=0;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#hmBrand,.gh-logo');if(!b)return;const now=Date.now();n=now-t<600?n+1:1;t=now;if(n>=5){n=0;mpShowReport()}},true)}
+
 /* ---------- v45: smooth live editing — cropped layer styles, live low-res preview while dragging, faster stroke/dilate, fast Wrap to fabric ---------- */
 var FXO={x:0,y:0,k:1},FXLV={on:false,l:null};let TCS=null;const TMPC={};
 {const _T=T;T=function(n){if(!TCS)return _T(n);let c=TMPC[n];if(!c||c.width!==TCS[0]||c.height!==TCS[1]){if(c){c.width=TCS[0];c.height=TCS[1]}else c=TMPC[n]=mk(TCS[0],TCS[1])}return c}}
@@ -12264,6 +12315,7 @@ function lcClick(d,b){
     if(d.lcx==='reset'){if(SEL.size)tg.forEach(i=>st.lc[i]='');else st.lc=[]}
     else tg.forEach((i,k)=>{const t=n>1?k/(n-1):0;st.lc[i]=d.lcx==='alt'?(k%2?LCP:st.c1):d.lcx==='fade'?mixHex(st.c1,LCP,t):hsl2hex(k/Math.max(1,n)*330,72,52)});body();sched();return true}
   if(d.lp!=null){const i=+d.lp;if(LSEL.has(i))LSEL.delete(i);else LSEL.add(i);body();return true}
+  if(d.tl==='logox'){LOGO=null;st.logoId='';st.lpal=[];LSEL.clear();st.src='text';tab='text';body();sched();return true}
   if(d.tl==='logoup'){el.querySelector('.tl-lfile').click();return true}
   if(d.tl==='lpreset'){st.lpal=[];LSEL.clear();remapLogo();body();sched();return true}
   return false}
@@ -12275,7 +12327,7 @@ function pickPaint(ev){const I=lastInfo;if(!I||!I.ids)return;const cv=el.querySe
   if(I.logo){if(st.lcol==='fabric'){st.c1=LCP}else{st.lpal[k]=LCP;remapLogo()}}else{if(!Array.isArray(st.lc))st.lc=[];st.lc[k]=LCP}if(tab==='text')body();sched()}
 
 /* ---------- logo / design → fabric ---------- */
-function logoHTML(){const L=LOGO;let h=`<div class="tl-logo">${L&&L.thumb?`<img src="${L.thumb}" alt="">`:''}<button class="tl-wide" data-tl="logoup">${L?'Change logo / design…':'Upload logo / design…'}</button></div><p class="tl-note">PNG, JPG, WEBP or SVG (export from Illustrator as SVG or PNG). A see-through PNG or an SVG gives the cleanest edges.</p>`;
+function logoHTML(){const L=LOGO;let h=`<div class="tl-logo">${L&&L.thumb?`<div class="tl-lthumb"><img src="${L.thumb}" alt=""><button class="tl-lx" data-tl="logox" aria-label="Remove this logo" title="Remove this logo">×</button></div>`:''}<button class="tl-wide" data-tl="logoup">${L?'Change logo / design…':'Upload logo / design…'}</button></div><p class="tl-note">PNG, JPG, WEBP or SVG (export from Illustrator as SVG or PNG). A see-through PNG or an SVG gives the cleanest edges.</p>`;
   if(!L)return h+(st.logoId?'<p class="tl-note">Loading your last logo…</p>':'');
   h+=h6('Background')+seg('lkey',[['auto','Auto'],['outside','Remove outside'],['all','Remove that colour'],['off','Keep it']])+(st.lkey==='off'?'':sl('ltol','How much to remove',4,120,1,v=>v));
   h+=h6('Colours')+seg('lcol',[['logo','Logo colours'],['fabric','One fabric colour']]);
@@ -12289,7 +12341,7 @@ const logoOpt=()=>st.src==='logo'&&LOGO&&LOGO.c?{c:LOGO.c,id:LOGO.id}:null;
 async function logoFile(f){if(/\.(ai|eps|pdf|psd)$/i.test(f.name)){try{toast('Save it from Illustrator / Photoshop as SVG or PNG first')}catch(_){}return}
   const svg=/svg/i.test(f.type)||/\.svg$/i.test(f.name);const url=URL.createObjectURL(f);let img=null;try{img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url})}catch(e){}
   if(!img){URL.revokeObjectURL(url);try{toast('That file could not be opened – use PNG, JPG, WEBP or SVG')}catch(_){}return}
-  const c=rasterLogo(img,svg);URL.revokeObjectURL(url);const id='lg'+Date.now().toString(36);LOGO={raw:c,name:f.name.replace(/\.[^.]+$/,'')||'logo',id};st.logoId=id;st.lpal=[];LSEL.clear();st.src='logo';
+  const c=rasterLogo(img,svg);URL.revokeObjectURL(url);const id='lg'+Date.now().toString(36);LOGO={raw:c,name:f.name.replace(/\.[^.]+$/,'')||'logo',id};st.logoId=id;st.lpal=[];st.lkey='auto';st.ltol=40;LSEL.clear();st.src='logo';
   prepLogo();try{c.toBlob(b=>{try{if(b)IDB.set('tl_logo:'+id,{b,name:LOGO.name})}catch(_){}},'image/png')}catch(_){}tab='text';body();sched()}
 function rasterLogo(img,svg){let w=img.naturalWidth||img.width||0,h=img.naturalHeight||img.height||0;if(!w||!h){w=1000;h=1000}const MAX=1600,k=svg?MAX/Math.max(w,h):Math.min(1,MAX/Math.max(w,h));
   const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);return c}
@@ -12305,6 +12357,8 @@ function prepLogo(){const Rw=LOGO.raw,W=Rw.width,H=Rw.height,N=W*H,d=Rw.getConte
       else{const bgm=new Uint8Array(N),stk=new Int32Array(N);let sp=0;const push=i=>{if(!bgm[i]&&df(i)<tol){bgm[i]=1;stk[sp++]=i}};for(let x=0;x<W;x++){push(x);push((H-1)*W+x)}for(let y=0;y<H;y++){push(y*W);push(y*W+W-1)}
         while(sp){const i=stk[--sp],x=i%W;if(x>0)push(i-1);if(x<W-1)push(i+1);if(i>=W)push(i-W);if(i<N-W)push(i+W)}
         for(let i=0;i<N;i++){if(bgm[i]){A[i]=0;continue}const x=i%W;const nb=(x>0&&bgm[i-1])||(x<W-1&&bgm[i+1])||(i>=W&&bgm[i-W])||(i<N-W&&bgm[i+W]);if(nb){const v=df(i);if(v<tol*2.2)A[i]*=Math.max(.15,Math.min(1,(v-tol)/(tol*1.2+1)))}}}}}
+  // fabric needs a crisp shape: faint / half-see-through pixels are either cut away or made solid ("How much to remove" sets where)
+  if(mode!=='off'){const thr=Math.max(.05,Math.min(.95,tol/100)),lo=Math.max(0,thr-.07),hi=Math.min(1,thr+.07);for(let i=0;i<N;i++){const a=A[i];A[i]=a<=lo?0:a>=hi?1:(a-lo)/(hi-lo)}}
   // crop to the artwork
   let x0=W,y0=H,x1=-1,y1=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(A[y*W+x]>.03){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<0){x0=0;y0=0;x1=W-1;y1=H-1}
   const cw=x1-x0+1,ch=y1-y0+1,S=document.createElement('canvas');S.width=cw;S.height=ch;const sx=S.getContext('2d',{willReadFrequently:true}),sd=sx.createImageData(cw,ch),o=sd.data;

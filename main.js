@@ -10,7 +10,7 @@ function create() {
     width: 1440, height: 900, show: false, title: 'Motion Pack',
     backgroundColor: '#000000', autoHideMenuBar: true,
     icon: path.join(__dirname, 'app', 'icon.ico'),
-    webPreferences: { contextIsolation: true, sandbox: true, spellcheck: false, preload: path.join(__dirname, 'preload.js') }
+    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, devTools: !app.isPackaged, spellcheck: false, preload: path.join(__dirname, 'preload.js') }
   });
   win.maximize();
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
@@ -21,10 +21,13 @@ function create() {
     if (input.type !== 'keyDown') return;
     if (input.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
     if (input.control && input.key.toLowerCase() === 'r') { win.webContents.reloadIgnoringCache(); e.preventDefault(); }
-    if (input.control && input.shift && input.key.toLowerCase() === 'i') { win.webContents.toggleDevTools(); e.preventDefault(); }
+    if (!app.isPackaged && input.control && input.shift && input.key.toLowerCase() === 'i') { win.webContents.toggleDevTools(); e.preventDefault(); }
   });
-  win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
-  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); shell.openExternal(url); } });
+  // only real web links (and email) leave the app; nothing else can be opened from a page
+  const safeOpen = (url) => { try { const u = new URL(url); if (['https:', 'http:', 'mailto:'].includes(u.protocol)) shell.openExternal(url); } catch (e) {} };
+  win.webContents.setWindowOpenHandler(({ url }) => { safeOpen(url); return { action: 'deny' }; });
+  // the window may only ever show Motion Pack itself (reloads included); any other address opens in the browser instead
+  win.webContents.on('will-navigate', (e, url) => { if (/^file:.*\/app\/index\.html([?#].*)?$/i.test(url.replace(/\\/g, '/'))) return; e.preventDefault(); safeOpen(url); });
 
   // Recover instead of sitting on a black window
   win.webContents.on('render-process-gone', () => { if (win && !win.isDestroyed()) win.reload(); });
